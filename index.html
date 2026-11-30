@@ -47,6 +47,26 @@ button{position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + 14px)
 #sq{border-top:12px solid #000;cursor:default}
 .rb{border-bottom:5px solid #000}
 .star{position:absolute;left:0;top:0;background:#FFD54F;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);opacity:0;pointer-events:none}
+#s5{position:absolute;inset:0;background:var(--green);opacity:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 56px) 4vw 16px;box-sizing:border-box}
+#lh{color:#3d5a24;background:rgba(255,255,255,.92);font-weight:900;font-size:clamp(18px,4.6vw,28px);padding:4px 20px;border-radius:20px}
+#lv svg{height:min(32vh,300px);width:auto;max-width:92vw;display:none}
+#lv svg.on{display:block}
+#lc{width:min(88vw,620px);min-height:40px;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+#lt{width:min(88vw,760px);min-height:6.6em;color:#fff;font-weight:700;font-size:clamp(17px,4.4vw,28px);line-height:1.9;text-align:right;text-shadow:0 2px 6px rgba(0,0,0,.25)}
+#lt.typing::after{content:'';display:inline-block;width:3px;height:1em;background:#fff;margin-inline-start:4px;vertical-align:-.15em;animation:bl 1s steps(2) infinite}
+#s5 button{position:static;z-index:auto}
+#ln{opacity:0;pointer-events:none;transition:opacity .4s;font-size:18px;padding:10px 30px;background:#fff}
+.opt{width:100%;padding:12px 16px;border-radius:14px;background:#fff;color:#2f4a1c;font:900 clamp(17px,4.4vw,24px) Vazirmatn,Tahoma,sans-serif;cursor:pointer}
+.opt.ok{background:#3d5a24;color:#fff}
+.opt.no{opacity:.5;animation:shk .35s}
+@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.sr{display:flex;align-items:center;gap:8px;color:#fff;font-weight:700;font-size:clamp(14px,3.6vw,19px);text-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sr i{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.15)}
+.sl{color:#fff;font-size:14px}
+#vs .gb,#vs .gj{display:none}#vs.bm .gb{display:inline}#vs.jm .gj{display:inline}
+#vs .jt{fill:none}#vs.jm .jt{fill:#FFD54F;animation:pu2 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pu2{50%{transform:scale(1.35)}}
+.lbl{fill:#fff;font:700 12px Vazirmatn,Tahoma,sans-serif;paint-order:stroke;stroke:rgba(0,0,0,.28);stroke-width:2px}
 #replay{display:none}
 </style>
 </head>
@@ -56,6 +76,7 @@ button{position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + 14px)
   <div id="s4"><div id="tx"><span id="ty"></span><i id="cr"></i></div>
     <div id="vid"><video id="v" playsinline preload="auto"></video><div id="vc"><button id="bb" aria-label="10 ثانیه عقب"></button><button id="bp" aria-label="پخش و توقف"></button><button id="bs" aria-label="ایست"></button><button id="bf" aria-label="10 ثانیه جلو"></button><button id="bc">ادامه</button></div><div id="vt"><input type="range" id="seek" min="0" max="1000" value="0"><span id="tm">0:00 / 0:00</span></div></div>
   </div>
+  <div id="s5"><div id="lh"></div><div id="lv"></div><div id="lc"></div><div id="lt"><span id="lty"></span></div><button id="ln">ادامه</button></div>
   <div id="world">
     <div id="word"><div id="base">حرکت بدن</div><div id="pcs"></div></div>
     <div id="card"><div class="bar"></div><div class="txt">داستان چیه؟</div></div>
@@ -92,6 +113,7 @@ seek.onpointerdown=()=>{drag=true;};seek.onpointerup=seek.onchange=()=>{drag=fal
 seek.oninput=()=>{if(v.duration)v.currentTime=v.duration*seek.value/1000;};
 bc.onclick=()=>goQ();v.addEventListener('ended',()=>goQ());
 setIcon();
+const lh=$('lh'),lv=$('lv'),lc=$('lc'),lt=$('lt'),lty=$('lty'),ln=$('ln'),s5=$('s5');
 const cardTxt=card.querySelector('.txt'),s4=$('s4'),aud=$('aud'),ty=$('ty'),txEl=$('tx'),CARD2='حرکت دست';
 /* lesson text, one paragraph at a time; a/b = start/end of that paragraph in the voice recording (seconds) */
 const LINES=[
@@ -146,7 +168,7 @@ const KS=[[0,S],[.3,S],[1.3,SQ],[1.7,SQ],[2.9,S],[3.2,S]];
 const KK=[[0,S],[.5,S],[.95,[-6,4,10,38,95,30,-30,-35,-40,0]],[1.12,[12,6,14,-48,12,-50,-40,40,-20,0]],[1.5,[8,6,14,-62,28,-40,-35,35,-20,0]],[2.1,[2,3,6,-10,12,0,-10,0,-10,0]],[2.6,S]];
 
 /* ---------- layout / state ---------- */
-let p3=0,t3a=null,t3b=null,t3c=null,choice=null,xS3,zoO=null,aStarted=false,tapT=null,tap2=null,swapped=false,rdy=false,txtDone=false,sched=null,tyI=-1,tyN=-1,OY,FXe,xS,sxH2,X2,tH2,W,H,w,w2,cw,ch,sxT,vB,tB0,TIM,Z0,ZO,r,bx0,by0,raf,t0,targets,disp,rot;
+let t4=0,p3=0,t3a=null,t3b=null,t3c=null,choice=null,xS3,zoO=null,aStarted=false,tapT=null,tap2=null,swapped=false,rdy=false,txtDone=false,sched=null,tyI=-1,tyN=-1,OY,FXe,xS,sxH2,X2,tH2,W,H,w,w2,cw,ch,sxT,vB,tB0,TIM,Z0,ZO,r,bx0,by0,raf,t0,targets,disp,rot;
 function layout(){
   W=innerWidth;H=innerHeight;w=F.el.getBoundingClientRect().width;w2=ath[0].el.getBoundingClientRect().width;
   cw=Math.min(.48*W,420);ch=Math.min(.34*H,280);
@@ -165,7 +187,7 @@ function build(){
     d.style.clipPath=`inset(0 ${100-(i+1)*100/N}% 0 ${i*100/N}%)`;pcs.appendChild(d);}
 }
 function reset(){
-  cancelAnimationFrame(raf);build();layout();targets=null;tapT=null;tap2=null;swapped=false;rdy=false;p3=0;t3a=t3b=t3c=null;choice=null;SIGN.forEach(e=>{e.style.opacity=0;e.style.pointerEvents='none';});STARS.forEach(e=>e.style.opacity=0);sched=null;tyI=tyN=-1;txtDone=false;aud.pause();try{aud.currentTime=0}catch(e){}aStarted=false;v.pause();try{v.currentTime=0}catch(e){}vid.style.opacity=0;vid.style.pointerEvents='none';setIcon();ty.textContent='';txEl.style.opacity=1;s4.style.opacity=0;hint.style.opacity=0;card.style.opacity=1;cardTxt.textContent='داستان چیه؟';hint.firstElementChild.textContent='برای شروع، صفحه را لمس کنید';
+  cancelAnimationFrame(raf);build();layout();targets=null;tapT=null;tap2=null;swapped=false;rdy=false;lessonOn=false;li=-1;armB=0;s5.style.opacity=0;s5.style.pointerEvents='none';s5.style.transform='';p3=0;t3a=t3b=t3c=null;choice=null;SIGN.forEach(e=>{e.style.opacity=0;e.style.pointerEvents='none';});STARS.forEach(e=>e.style.opacity=0);sched=null;tyI=tyN=-1;txtDone=false;aud.pause();try{aud.currentTime=0}catch(e){}aStarted=false;v.pause();try{v.currentTime=0}catch(e){}vid.style.opacity=0;vid.style.pointerEvents='none';setIcon();ty.textContent='';txEl.style.opacity=1;s4.style.opacity=0;hint.style.opacity=0;card.style.opacity=1;cardTxt.textContent='داستان چیه؟';hint.firstElementChild.textContent='برای شروع، صفحه را لمس کنید';
   parts.forEach(p=>p.style.opacity=0);
   base.style.opacity=0;cap.style.opacity=0;world.style.opacity=1;world.style.transform='';s3.style.opacity=0;
   disp=[...Array(N)].map(()=>({x:(Math.random()-.5)*260,y:(Math.random()-.8)*200}));
@@ -237,6 +259,94 @@ function typeStep(tx){
   if(last){const f=cl((tx-o.e-1.5)/.6);if(p3===0){vid.style.opacity=f;vid.style.pointerEvents=f>.5?'auto':'none';}if(tx>o.e+2.1)txtDone=true;}
 }
 
+
+/* ---------- part 4: muscles, bones and joints ---------- */
+const LCPS=18;
+const LESSON=[
+ {h:'فعالیت',vis:'arm',demo:1,t:'ساعد دستت رو آروم خم و راست کن و با دست دیگه‌ات، جلوی بازو و پشت اون رو لمس کن. تفاوتی حس می‌کنی؟ حالا با نوار پایین، دست این آدمک رو خم و راست کن و ماهیچه‌هاش رو ببین.'},
+ {h:'ماهیچه‌ها',vis:'arm',t:'وقتی ساعد رو خم می‌کنیم، ماهیچه‌ی جلوی بازو کوتاه و کلفت و سفت می‌شه و ماهیچه‌ی پشت بازو شل و دراز می‌شه. وقتی ساعد رو راست می‌کنیم، برعکس می‌شه.'},
+ {h:'کار ماهیچه‌ها',vis:'arm',tend:1,t:'ماهیچه‌ها با زردپی به استخوان‌ها وصل شدن. وقتی ماهیچه کوتاه می‌شه، استخوان رو می‌کشه و حرکت اتفاق می‌افته. ماهیچه‌ها فقط می‌تونن بکشن و هل نمی‌دن؛ برای همین معمولاً دو تا دو تا کار می‌کنن. وقتی یکی کوتاه می‌شه، اون یکی شل می‌شه.'},
+ {h:'استخوان‌ها',vis:'skel',t:'استخوان‌ها قسمت‌های سفت بدن ما هستن و با هم اسکلت رو می‌سازن. اسکلت به بدن شکل می‌ده و از اندام‌های مهم محافظت می‌کنه؛ مثلاً جمجمه از مغز و قفسه‌ی سینه از قلب و شش‌ها. استخوان‌ها خودشون نمی‌تونن حرکت کنن.'},
+ {h:'مفصل‌ها',vis:'skel',j:1,t:'جایی که دو استخوان به هم می‌رسن، مفصل نام داره. مفصل‌ها باعث می‌شن بتونیم بدن رو خم و راست کنیم. آرنج و زانو مثل لولای در، بیشتر خم و راست می‌شن، ولی شانه و لگن می‌تونن بچرخن.'},
+ {h:'جمع‌بندی',vis:'skel',t:'پس برای حرکت بدن، استخوان‌ها، ماهیچه‌ها و مفصل‌ها با هم کار می‌کنن. استخوان‌ها بدن رو نگه می‌دارن، ماهیچه‌ها استخوان‌ها رو می‌کشن و مفصل‌ها جای حرکتن.'},
+ {h:'بپرس و بسنج',vis:'skel',q:'قسمت‌های سفت زیر پوست دست ما چی هستن؟',o:['ماهیچه‌ها','استخوان‌ها','زردپی‌ها'],c:1},
+ {h:'بپرس و بسنج',vis:'arm',q:'وقتی ساعدمون رو خم می‌کنیم، ماهیچه‌ی جلوی بازو چی می‌شه؟',o:['شل و دراز می‌شه','کوتاه و کلفت می‌شه','هیچ تغییری نمی‌کنه'],c:1},
+ {h:'بپرس و بسنج',vis:'skel',j:1,q:'جایی که دو استخوان به هم می‌رسن، چی نام داره؟',o:['مفصل','زردپی','ماهیچه'],c:0},
+ {h:'آفرین!',vis:'skel',end:1,t:'آفرین! حالا می‌دونی بدن ما با کمک استخوان‌ها، ماهیچه‌ها و مفصل‌ها چطور حرکت می‌کنه.'}
+];
+const ARM_SVG=`<svg id="va" viewBox="0 0 260 210" aria-hidden="true"><g stroke-linecap="round">
+<line id="a_u" x1="70" y1="38" x2="70" y2="125" stroke="rgba(255,255,255,.22)" stroke-width="42"/>
+<line id="a_f" x1="70" y1="125" x2="70" y2="195" stroke="rgba(255,255,255,.22)" stroke-width="32"/>
+<ellipse id="a_t" fill="#F4B183"/><ellipse id="a_b" fill="#E57373"/>
+<line id="a_tn" stroke="#FFE082" stroke-width="3.5"/>
+<line x1="70" y1="34" x2="70" y2="125" stroke="#fff" stroke-width="9"/>
+<line id="a_r" x1="70" y1="125" x2="70" y2="195" stroke="#fff" stroke-width="8"/>
+<circle cx="70" cy="34" r="9" fill="none" stroke="#fff" stroke-width="4"/><circle cx="70" cy="125" r="10" fill="none" stroke="#fff" stroke-width="4"/>
+<circle id="a_w" r="8" fill="#fff"/></g>
+<text id="a_tl" class="lbl" display="none">زردپی</text></svg>`;
+const SK_JOINTS=[[66,72,'شانه'],[44,118,'آرنج'],[88,160,'لگن'],[84,210,'زانو']];
+let skel='<svg id="vs" viewBox="0 0 240 270" aria-hidden="true"><g stroke="#fff" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="5">'
+ +'<circle cx="100" cy="36" r="22" fill="rgba(255,255,255,.14)"/><circle cx="92" cy="34" r="3.5" fill="#fff" stroke="none"/><circle cx="108" cy="34" r="3.5" fill="#fff" stroke="none"/>'
+ +'<line x1="100" y1="62" x2="100" y2="150" stroke-width="9" stroke-dasharray="9 4"/><line x1="66" y1="72" x2="134" y2="72"/>';
+[78,90,102,114].forEach(y=>{skel+=`<path d="M100,${y} Q62,${y-4} 68,${y+20}" stroke-width="4"/><path d="M100,${y} Q138,${y-4} 132,${y+20}" stroke-width="4"/>`;});
+skel+='<path d="M72,148 Q100,178 128,148 Q100,190 72,148Z"/>'
+ +'<path d="M66,72 L44,118 L36,162 M134,72 L156,118 L164,162" stroke-width="6"/>'
+ +'<path d="M88,160 L84,210 L82,258 M112,160 L116,210 L118,258" stroke-width="7"/>';
+[[66,72],[134,72],[44,118],[156,118],[88,160],[112,160],[84,210],[116,210]].forEach(c=>{skel+=`<circle class="jt" cx="${c[0]}" cy="${c[1]}" r="7"/>`;});
+skel+='</g><g class="gb">';
+[[122,36,'جمجمه'],[134,96,'قفسه‌ی سینه'],[100,132,'ستون فقرات'],[110,185,'استخوان ران']].forEach(a=>{skel+=`<line x1="${a[0]}" y1="${a[1]}" x2="172" y2="${a[1]}" stroke="#fff" stroke-width="1.5"/><text class="lbl" x="176" y="${a[1]+4}">${a[2]}</text>`;});
+skel+='</g><g class="gj">';
+[[134,72,'شانه'],[156,118,'آرنج'],[112,160,'لگن'],[116,210,'زانو']].forEach(a=>{skel+=`<line x1="${a[0]}" y1="${a[1]}" x2="172" y2="${a[1]}" stroke="#FFD54F" stroke-width="1.5"/><text class="lbl" x="176" y="${a[1]+4}">${a[2]}</text>`;});
+skel+='</g></svg>';
+lv.innerHTML=ARM_SVG+skel;
+const ARM_CTL=`<div style="direction:ltr;display:flex;align-items:center;gap:10px"><b class="sl">راست</b><input type="range" id="as" min="0" max="100" value="0" style="flex:1;accent-color:#fff;height:30px"><b class="sl">خم</b></div>
+<div class="sr"><i style="background:#E57373"></i><span>ماهیچه‌ی جلوی بازو: <b id="s1"></b></span></div>
+<div class="sr"><i style="background:#F4B183"></i><span>ماهیچه‌ی پشت بازو: <b id="s2"></b></span></div>
+<div class="sr"><i style="background:#fff"></i><span>استخوان: <b>سفت و بدون حرکت خودش</b></span></div>`;
+let lessonOn=false,li=-1,lT0=0,lN=-1,lTxt=[],lDone=false,armDemo=0,armB=0,armKey='',tendOn=0;
+const SA=(id,o)=>{const e=document.getElementById(id);if(e)for(const k in o)e.setAttribute(k,o[k]);};
+function setArm(b){
+  armB=b;const th=b*125*D,wx=70+70*Math.sin(th),wy=125+70*Math.cos(th),by=L(34,24,b),bx=L(8,14,b),ty=L(26,36,b),tx=L(13,8,b);
+  SA('a_f',{x2:wx,y2:wy});SA('a_r',{x2:wx,y2:wy});SA('a_w',{cx:wx,cy:wy});
+  SA('a_b',{cx:83,cy:80,rx:bx,ry:by});SA('a_t',{cx:57,cy:82,rx:tx,ry:ty});
+  const px=70+22*Math.sin(th),py=125+22*Math.cos(th);
+  SA('a_tn',{x1:83,y1:80+by,x2:px,y2:py});
+  SA('a_tl',{x:Math.max(px,83)+14,y:(80+by+py)/2+4,display:tendOn?'inline':'none'});
+  const k=b>.65?'b':b<.3?'s':'m';
+  if(k!==armKey&&document.getElementById('s1')){armKey=k;
+    $('s1').textContent=k==='b'?'کوتاه و کلفت و سفت':k==='s'?'دراز و شل':'در حال تغییر';
+    $('s2').textContent=k==='b'?'دراز و شل':k==='s'?'کوتاه و کلفت':'در حال تغییر';}
+}
+function lessonGo(i){
+  li=i;const e=LESSON[i];lT0=performance.now();lN=-1;lDone=false;armDemo=0;armKey='';tendOn=e.tend?1:0;
+  lTxt=Array.from(e.q||e.t);lh.textContent=e.h;lty.textContent='';lc.innerHTML='';
+  ln.style.opacity=0;ln.style.pointerEvents='none';
+  const va=$('va'),vs=$('vs');va.classList.toggle('on',e.vis==='arm');vs.classList.toggle('on',e.vis==='skel');
+  vs.classList.toggle('jm',!!e.j);vs.classList.toggle('bm',!e.j);
+  if(e.vis==='arm'){
+    setArm(armB);
+    if(!e.q){lc.innerHTML=ARM_CTL;const sl=$('as');sl.value=armB*100;sl.oninput=()=>{armDemo=0;setArm(sl.value/100);};armKey='';setArm(armB);armDemo=e.demo?1:0;}
+  }
+}
+function lessonTyped(){
+  const e=LESSON[li];
+  if(e.q){
+    e.o.forEach((txt,k)=>{const b=document.createElement('button');b.className='opt';b.textContent=txt;
+      b.onclick=()=>{if(k===e.c){b.classList.add('ok');b.textContent='✓ '+txt;[...lc.children].forEach(x=>x.disabled=true);ln.style.opacity=1;ln.style.pointerEvents='auto';}
+        else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');b.textContent='✗ '+txt;b.disabled=true;}};
+      lc.appendChild(b);});
+  }else if(!e.end){ln.style.opacity=1;ln.style.pointerEvents='auto';}
+}
+ln.onclick=()=>{if(li<LESSON.length-1)lessonGo(li+1);};
+function lessonStep(now){
+  if(li<0)return;
+  const e=LESSON[li],n=Math.min(lTxt.length,Math.floor((now-lT0)/1000*LCPS));
+  if(n!==lN){lN=n;lty.textContent=lTxt.slice(0,n).join('');lt.classList.toggle('typing',n<lTxt.length);}
+  if(n>=lTxt.length&&!lDone){lDone=true;lessonTyped();}
+  if(armDemo&&e.vis==='arm'){const k=cl((now-lT0-800)/4200),b=.5-.5*Math.cos(2*Math.PI*k);
+    const sl=$('as');if(sl)sl.value=b*100;setArm(b);if(k>=1)armDemo=0;}
+}
+
 /* ---------- part 3: "did you understand?" ---------- */
 function headXY(pv,sx,phi){            /* screen position of the head centre */
   const hx=18*Math.sin(phi*D),hy=-62-18*Math.cos(phi*D),th=pv[0]*D,c=Math.cos(th),s=Math.sin(th),k=w/120;
@@ -294,6 +404,7 @@ function world3(now){
     if(TC>7.9){p3=0;t3b=t3c=null;choice=null;v.pause();try{v.currentTime=0}catch(e){}vid.style.pointerEvents='auto';setIcon();
       SIGN.forEach(e=>{e.style.opacity=0;e.style.pointerEvents='none';});STARS.forEach(e=>e.style.opacity=0);}
   }
+  if(choice==='y'&&TC>2.2&&p3===3){p3=4;t4=performance.now();}   /* "بله": on to the explanation */
   return zoom;
 }
 function frame(now){
@@ -332,12 +443,19 @@ function frame(now){
   let zu=null;zoO=null;
   if(p3===1){const q=(now-t3a)/2400;zu=1-ease(cl(q));if(q>=1)p3=2;}
   else if(p3===2)zu=0;
-  else if(p3===3)zu=world3(now);
+  else if(p3===3||p3===4)zu=world3(now);
   /* 4) zoom into the card and pass through it */
   const u=zu!==null?zu:(T2>=0?ease(cl((T2-ZB)/2.4)):(tr<ZO?ease(cl((tr-Z0)/2.4)):1-ease(cl((tr-ZO)/2.4)))),ft=cl((u-.72)/.28);
   world.style.transformOrigin=zoO||`${T2>=R2?X2:W/2}px ${OY}px`;
   world.style.transform=`scale(${Math.exp(u*Math.log(16))})`;
   world.style.opacity=1-ft;world.style.pointerEvents=ft>.99?'none':'auto';
+  if(p3===4){
+    const f=cl((now-t4)/900);
+    world.style.opacity=1-f;world.style.pointerEvents=f>.9?'none':'auto';
+    s5.style.opacity=f;s5.style.pointerEvents=f>.5?'auto':'none';s5.style.transform=`scale(${L(1.12,1,ease(f))})`;
+    if(!lessonOn){lessonOn=true;lessonGo(0);}
+  }
+  if(lessonOn)lessonStep(now);
   s3.style.opacity=T2>=0?0:ft;s3.style.transform=`scale(${L(1.5,1,ease(ft))})`;
   s4.style.opacity=T2>=0?ft:0;s4.style.transform=`scale(${L(1.5,1,ease(ft))})`;
   if(T2>=0&&T2-(ZB+1.7)>=0){
