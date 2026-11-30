@@ -42,6 +42,11 @@ button{position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + 14px)
 #vid button svg{width:22px;height:22px;fill:currentColor}
 #seek{flex:1;accent-color:#fff;height:28px}
 #tm{color:#fff;font:700 14px Vazirmatn,Tahoma,sans-serif;min-width:92px;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+#vid #bc{width:auto;border-radius:26px;padding:0 18px;font-size:15px}
+.rc{position:absolute;left:0;top:0;box-sizing:border-box;background:#fff;color:#000;font-weight:900;white-space:nowrap;display:flex;align-items:center;justify-content:center;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.25);opacity:0;pointer-events:none;will-change:transform;cursor:pointer;user-select:none}
+#sq{border-top:12px solid #000;cursor:default}
+.rb{border-bottom:5px solid #000}
+.star{position:absolute;left:0;top:0;background:#FFD54F;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);opacity:0;pointer-events:none}
 #replay{display:none}
 </style>
 </head>
@@ -49,7 +54,7 @@ button{position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + 14px)
 <div id="stage">
   <div id="s3"><div id="cap">داستان اینه!!!</div><div id="ball"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#fff" stroke="#000" stroke-width="1.6"/><polygon points="10,5 14.5,8.3 12.8,13.6 7.2,13.6 5.5,8.3" fill="#000"/></svg></div></div>
   <div id="s4"><div id="tx"><span id="ty"></span><i id="cr"></i></div>
-    <div id="vid"><video id="v" playsinline preload="auto"></video><div id="vc"><button id="bb" aria-label="10 ثانیه عقب"></button><button id="bp" aria-label="پخش و توقف"></button><button id="bs" aria-label="ایست"></button><button id="bf" aria-label="10 ثانیه جلو"></button></div><div id="vt"><input type="range" id="seek" min="0" max="1000" value="0"><span id="tm">0:00 / 0:00</span></div></div>
+    <div id="vid"><video id="v" playsinline preload="auto"></video><div id="vc"><button id="bb" aria-label="10 ثانیه عقب"></button><button id="bp" aria-label="پخش و توقف"></button><button id="bs" aria-label="ایست"></button><button id="bf" aria-label="10 ثانیه جلو"></button><button id="bc">ادامه</button></div><div id="vt"><input type="range" id="seek" min="0" max="1000" value="0"><span id="tm">0:00 / 0:00</span></div></div>
   </div>
   <div id="world">
     <div id="word"><div id="base">حرکت بدن</div><div id="pcs"></div></div>
@@ -66,7 +71,7 @@ const world=$('world'),cap=$('cap'),hint=$('hint'),stage=$('stage'),word=$('word
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),L=(a,b,e)=>a+(b-a)*e,ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
 const D=Math.PI/180,TXT='حرکت بدن',N=6,R0=3.8,ST_END=3.9,R2=4.2;
 
-const vid=$('vid'),v=$('v'),seek=$('seek'),tm=$('tm'),bp=$('bp'),bb=$('bb'),bf=$('bf'),bs=$('bs');
+const vid=$('vid'),v=$('v'),seek=$('seek'),tm=$('tm'),bp=$('bp'),bb=$('bb'),bf=$('bf'),bs=$('bs'),bc=$('bc');
 const IC={play:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};
 bb.innerHTML='<svg viewBox="0 0 24 24"><path d="M11 6v12L2 12zM21 6v12l-9-6z"/></svg><b>10</b>';
 bf.innerHTML='<svg viewBox="0 0 24 24"><path d="M13 6v12l9-6zM3 6v12l9-6z"/></svg><b>10</b>';
@@ -85,6 +90,7 @@ bf.onclick=()=>{v.currentTime=Math.min(v.duration||0,v.currentTime+10);};
 bs.onclick=()=>{v.pause();v.currentTime=0;};
 seek.onpointerdown=()=>{drag=true;};seek.onpointerup=seek.onchange=()=>{drag=false;};
 seek.oninput=()=>{if(v.duration)v.currentTime=v.duration*seek.value/1000;};
+bc.onclick=()=>goQ();v.addEventListener('ended',()=>goQ());
 setIcon();
 const cardTxt=card.querySelector('.txt'),s4=$('s4'),aud=$('aud'),ty=$('ty'),txEl=$('tx'),CARD2='حرکت دست';
 /* lesson text, one paragraph at a time; a/b = start/end of that paragraph in the voice recording (seconds) */
@@ -106,6 +112,9 @@ function mk(c,cls){
 }
 const BK={skin:'#000',sh:'#000',shirt:'#000',shoe:'#000',hollow:1,simple:1};
 const F=mk(BK,'in');world.appendChild(F.el);
+const SIGN=['sq','sy','sn'].map(id=>{const d=document.createElement('div');d.id=id;d.className='rc'+(id==='sq'?'':' rb');d.textContent={sq:'متوجه شدی؟',sy:'بله',sn:'خیر'}[id];world.appendChild(d);return d;});
+const [GQ,GY,GN]=SIGN;
+const STARS=[0,1,2].map(()=>{const d=document.createElement('div');d.className='star';world.appendChild(d);return d;});
 const ath=[
   mk({skin:'#E8B58C',shirt:'#E53935',sh:'#1E3A8A',shoe:'#222',hair:'#2b1b0e'},'at'),
   mk({skin:'#C68642',shirt:'#1E88E5',sh:'#F5F5F5',shoe:'#222',hair:'#111'},'at'),
@@ -119,7 +128,8 @@ function setPose(f,v){const r=f.r;if(f.simple){v=v.slice();v[2]=v[4]=v[6]=v[8]=0
   T(r.root,60+v[10],120+v[11],v[0]);
   const sp=f.simple?0:(v[12]||0);
   T(r.lL,-6*sp,0,v[1]);T(r.lL2,0,38,v[2]);T(r.lR,6*sp,0,v[3]);T(r.lR2,0,38,v[4]);
-  T(r.aL,-9*sp,-50,v[5]);T(r.aL2,0,30,v[6]);T(r.aR,9*sp,-50,v[7]);T(r.aR2,0,30,v[8]);}
+  T(r.aL,-9*sp,-50,v[5]);T(r.aL2,0,30,v[6]);T(r.aR,9*sp,-50,v[7]);T(r.aR2,0,30,v[8]);
+  r.head.setAttribute('transform',`translate(0,-62) rotate(${v[13]||0}) translate(0,62)`);}
 /* keeps the feet on the ground while the knees bend */
 function plant(v,m){
   const f=(h,k)=>[38*Math.cos(h*D)+38*Math.cos((h+k)*D),-(38*Math.sin(h*D)+38*Math.sin((h+k)*D))];
@@ -136,7 +146,7 @@ const KS=[[0,S],[.3,S],[1.3,SQ],[1.7,SQ],[2.9,S],[3.2,S]];
 const KK=[[0,S],[.5,S],[.95,[-6,4,10,38,95,30,-30,-35,-40,0]],[1.12,[12,6,14,-48,12,-50,-40,40,-20,0]],[1.5,[8,6,14,-62,28,-40,-35,35,-20,0]],[2.1,[2,3,6,-10,12,0,-10,0,-10,0]],[2.6,S]];
 
 /* ---------- layout / state ---------- */
-let aStarted=false,tapT=null,tap2=null,swapped=false,rdy=false,txtDone=false,sched=null,tyI=-1,tyN=-1,OY,FXe,xS,sxH2,X2,tH2,W,H,w,w2,cw,ch,sxT,vB,tB0,TIM,Z0,ZO,r,bx0,by0,raf,t0,targets,disp,rot;
+let p3=0,t3a=null,t3b=null,t3c=null,choice=null,xS3,zoO=null,aStarted=false,tapT=null,tap2=null,swapped=false,rdy=false,txtDone=false,sched=null,tyI=-1,tyN=-1,OY,FXe,xS,sxH2,X2,tH2,W,H,w,w2,cw,ch,sxT,vB,tB0,TIM,Z0,ZO,r,bx0,by0,raf,t0,targets,disp,rot;
 function layout(){
   W=innerWidth;H=innerHeight;w=F.el.getBoundingClientRect().width;w2=ath[0].el.getBoundingClientRect().width;
   cw=Math.min(.48*W,420);ch=Math.min(.34*H,280);
@@ -144,7 +154,7 @@ function layout(){
   sxT=W/2-cw/2-.29*w;vB=.75*W;tB0=R0+2.6;TIM=tB0+(sxT+.7*w)/vB;Z0=TIM+1.8;ZO=Z0+7.3;
   OY=H-(.16*H+1.1*w+ch/2);
   FXe=97.7-45;xS=sxT+(FXe-60)*w/120;                       /* where the figure stands after getting up */
-  X2=Math.min(xS+.18*W+.29*w+cw/2,W-cw/2-8);sxH2=X2-cw/2-.29*w;  /* second card: a short run-up away */
+  X2=Math.min(xS+.18*W+.29*w+cw/2,W-cw/2-8);sxH2=X2-cw/2-.29*w;xS3=sxH2+(FXe-60)*w/120;  /* second card: a short run-up away */
   {const D2=sxH2-xS,ac=2.4*W,vc=1.5*W,act=vc/ac,xc=.5*ac*act*act;tH2=.25+(D2<xc?Math.sqrt(2*D2/ac):act+(D2-xc)/vc);}
   [.8,.5,.2].forEach((p,i)=>ath[i].el.style.left=(p*W-w2/2)+'px');
   r=.08*w2;ball.style.width=ball.style.height=(2*r)+'px';bx0=.8*W+.46*w2;by0=H*.84-r;
@@ -155,7 +165,7 @@ function build(){
     d.style.clipPath=`inset(0 ${100-(i+1)*100/N}% 0 ${i*100/N}%)`;pcs.appendChild(d);}
 }
 function reset(){
-  cancelAnimationFrame(raf);build();layout();targets=null;tapT=null;tap2=null;swapped=false;rdy=false;sched=null;tyI=tyN=-1;txtDone=false;aud.pause();try{aud.currentTime=0}catch(e){}aStarted=false;v.pause();try{v.currentTime=0}catch(e){}vid.style.opacity=0;vid.style.pointerEvents='none';setIcon();ty.textContent='';txEl.style.opacity=1;s4.style.opacity=0;hint.style.opacity=0;card.style.opacity=1;cardTxt.textContent='داستان چیه؟';hint.firstElementChild.textContent='برای شروع، صفحه را لمس کنید';
+  cancelAnimationFrame(raf);build();layout();targets=null;tapT=null;tap2=null;swapped=false;rdy=false;p3=0;t3a=t3b=t3c=null;choice=null;SIGN.forEach(e=>{e.style.opacity=0;e.style.pointerEvents='none';});STARS.forEach(e=>e.style.opacity=0);sched=null;tyI=tyN=-1;txtDone=false;aud.pause();try{aud.currentTime=0}catch(e){}aStarted=false;v.pause();try{v.currentTime=0}catch(e){}vid.style.opacity=0;vid.style.pointerEvents='none';setIcon();ty.textContent='';txEl.style.opacity=1;s4.style.opacity=0;hint.style.opacity=0;card.style.opacity=1;cardTxt.textContent='داستان چیه؟';hint.firstElementChild.textContent='برای شروع، صفحه را لمس کنید';
   parts.forEach(p=>p.style.opacity=0);
   base.style.opacity=0;cap.style.opacity=0;world.style.opacity=1;world.style.transform='';s3.style.opacity=0;
   disp=[...Array(N)].map(()=>({x:(Math.random()-.5)*260,y:(Math.random()-.8)*200}));
@@ -194,7 +204,7 @@ function runScene(t,sx0,front){
   return{v,sx};
 }
 /* lying on the floor -> two failed attempts -> sits up -> pivots up on stiff legs and stands */
-function standUp(T){
+function standUp(T,sb){
   const A0=-95,FX=97.7,FY0=185.4;
   const u1=cl((T-.9)/1),u2=cl((T-1.9)/1),u3=cl((T-2.9)/1),e3=ease(u3);
   let lean=-96+Math.sin(Math.PI*cl(u1/.4))*16+Math.sin(Math.PI*cl((u1-.45)/.55))*38;
@@ -202,7 +212,7 @@ function standUp(T){
   const a=L(A0,0,e3)+Math.sin(u3*Math.PI*3)*4*(1-u3),FY=L(FY0,196,e3);
   const tm=(T>.9&&T<2.9)?5*Math.sin(T*16):0,k=ease(cl(T/.9));
   const sL=L(-135,L(-80,4,e3)-lean+tm,k),sR=L(-95,L(-80,-4,e3)-lean-tm,k);
-  return{v:[lean,a+7-lean,0,a-7-lean,0,sL,0,sR,0,0,L(FX,FXe,e3)+76*Math.sin(a*D)-60,FY-76*Math.cos(a*D)-120,0],sx:sxT};
+  return{v:[lean,a+7-lean,0,a-7-lean,0,sL,0,sR,0,0,L(FX,FXe,e3)+76*Math.sin(a*D)-60,FY-76*Math.cos(a*D)-120,0],sx:sb};
 }
 
 /* second attempt, same screen: stand, run, hit the quickly fading-in card, fall */
@@ -224,7 +234,67 @@ function typeStep(tx){
   const o=sched[i],n=Math.floor(cl((tx-o.s)/(o.e-o.s))*o.ch.length),last=i===sched.length-1;
   if(tyI!==i||tyN!==n){ty.textContent=o.ch.slice(0,n).join('');tyI=i;tyN=n;}
   txEl.style.opacity=last?1-cl((tx-o.e-1)/.6):1-cl((tx-o.e)/.45);
-  if(last){const f=cl((tx-o.e-1.5)/.6);vid.style.opacity=f;vid.style.pointerEvents=f>.5?'auto':'none';if(tx>o.e+2.1)txtDone=true;}
+  if(last){const f=cl((tx-o.e-1.5)/.6);if(p3===0){vid.style.opacity=f;vid.style.pointerEvents=f>.5?'auto':'none';}if(tx>o.e+2.1)txtDone=true;}
+}
+
+/* ---------- part 3: "did you understand?" ---------- */
+function headXY(pv,sx,phi){            /* screen position of the head centre */
+  const hx=18*Math.sin(phi*D),hy=-62-18*Math.cos(phi*D),th=pv[0]*D,c=Math.cos(th),s=Math.sin(th),k=w/120;
+  return[sx-w/2+(60+pv[10]+hx*c-hy*s)*k,H*.84-w*5/3+(120+pv[11]+hx*s+hy*c)*k];
+}
+function runFree(tau){
+  const e=ease(cl(tau/.5)),rv=runVec(cl(tau/.6),2*Math.PI*4.6*tau,tau),pv=STAND.map((q,j)=>L(q,rv[j],e));pv[12]=0;
+  return{v:pv,sx:xS3+xA(Math.max(0,tau-.25))};
+}
+const put=(el,x,y,r,wd,ht,op)=>{const q=el.style;q.width=wd+'px';q.height=ht+'px';q.fontSize=(ht*.45)+'px';q.opacity=op;q.transform=`translate(${x}px,${y}px) rotate(${r}deg)`;};
+function pick(c){if(p3===3&&t3c===null&&(performance.now()-t3b)/1000>5.3){choice=c;t3c=performance.now();}}
+function goQ(){if(p3===0&&txtDone){p3=1;t3a=performance.now();v.pause();vid.style.pointerEvents='none';}}
+GN.onpointerdown=e=>{e.stopPropagation();pick('n');};
+GY.onpointerdown=e=>{e.stopPropagation();pick('y');};
+function world3(now){
+  const T3=(now-t3b)/1000,TC=t3c===null?-1:(now-t3c)/1000,G=H*.84,no=choice==='n'&&TC>=0;
+  card.style.opacity=1-cl(T3/.7);                                   /* old card fades away */
+  const hw=Math.min(.3*W,260,(W-8-xS3)/1.5),hb=Math.min(.1*H,60),hq=Math.min(.11*H,70);
+  const nL=xS3-hw/2,nT=G-1.483*w-.14*w-hb,qT=nT-6-hq,wq=2*hw+8,hp0=headXY(FALL,xS3,0);
+  let st,alpha=0,zoom=0;
+  if(TC<0){
+    if(T3<ST_END)st=standUp(T3,sxH2);
+    else{const pv=STAND.slice(),k=ease(cl((T3-4)/.5));pv[0]=-5*k;pv[13]=-16*k;pv[11]=Math.sin(now/450)*.8;st={v:pv,sx:xS3};}   /* looks up at the sign */
+  }else if(choice==='y'){st=runFree(TC);}
+  else{
+    const base=STAND.slice();base[0]=-5;base[13]=-16;
+    const q=TC-.52,e=Math.pow(cl(q/.75),1.7),b=q>.75?-7*Math.exp(-9*(q-.75))*Math.abs(Math.sin(16*(q-.75))):0;
+    const pv=base.map((a,j)=>L(a,FALL[j]||0,e));pv[11]+=b;
+    const raise=ease(cl((TC-1.3)/.4)),drop=ease(cl((TC-4.45)/.25));
+    pv[13]=(pv[13]+L(0,45,raise)+(TC>1.7?4*Math.sin((TC-1.7)*5)*raise:0))*(1-drop)-4*drop;   /* head up, looking at us, then limp */
+    st={v:pv,sx:xS3};
+    alpha=cl((TC-1.3)/.3)*(1-cl((TC-4.45)/.2));
+  }
+  setPose(F,st.v);F.el.style.transform=`translateX(${st.sx-W/2}px)`;
+  const hp=headXY(st.v,st.sx,st.v[13]);
+  STARS.forEach((s,i)=>{const a=TC*9+i*2.094,sz=.14*w*(.75+.25*Math.sin(a));s.style.width=s.style.height=sz+'px';s.style.opacity=alpha;
+    s.style.transform=`translate(${hp[0]+.3*w*Math.cos(a)-sz/2}px,${hp[1]-.2*w+.1*w*Math.sin(a)-sz/2}px) rotate(${a*57}deg)`;});
+  /* the sign */
+  const rowE=ease(cl((T3-4.9)/.5)),rowOp=cl((T3-4.9)/.35),sqOp=cl((T3-4.2)/.4),fadeY=choice==='y'?1-cl((TC-1.6)/.6):1;
+  const g=8*rowE,rowT=qT+hq+6*rowE;
+  let qx=nL-4,qy=qT,qr=0,nx=nL,ny=rowT,nr=0;
+  if(no){
+    const lift=ease(cl(TC/.12)),p=cl((TC-.12)/.83);                  /* "خیر" comes loose and drops on the head */
+    ny=L(rowT-6*lift,G-hb+4,p*p);nx=L(nL,hp0[0]+.1*hw,ease(p));nr=L(-3*lift,-12,p);
+    if(TC>=3.9){const p2=cl((TC-3.9)/.7);                              /* the big card loses balance and falls */
+      qy=L(qT,G-hb-hq+8,p2*p2);qx=L(nL-4,hp0[0]+.4*hw,p2);qr=L(0,-6,p2)+(p2>=1?-2*Math.exp(-6*(TC-4.6))*Math.abs(Math.sin(18*(TC-4.6))):0);}
+  }
+  put(GQ,qx,qy,qr,wq,hq,sqOp*fadeY);
+  put(GN,nx,ny,nr,hw,hb,rowOp*fadeY);
+  put(GY,xS3+hw/2+g,rowT,0,hw,hb,rowOp*fadeY);
+  GN.style.pointerEvents=GY.style.pointerEvents=(TC<0&&T3>5.3)?'auto':'none';
+  /* zoom into the head = back to the film */
+  if(no&&TC>5.6){
+    zoom=ease(cl((TC-5.6)/2.2));zoO=`${hp[0]}px ${hp[1]}px`;
+    if(TC>7.9){p3=0;t3b=t3c=null;choice=null;v.pause();try{v.currentTime=0}catch(e){}vid.style.pointerEvents='auto';setIcon();
+      SIGN.forEach(e=>{e.style.opacity=0;e.style.pointerEvents='none';});STARS.forEach(e=>e.style.opacity=0);}
+  }
+  return zoom;
 }
 function frame(now){
   const rt=(now-t0)/1000;let t=tapT===null?-1:(now-tapT)/1000;
@@ -246,7 +316,7 @@ function frame(now){
   const tr=t,T2=tap2===null?-1:(now-tap2)/1000,tau=T2-R2,ZB=R2+tH2+1.8;
   rdy=tr>ZO+2.4&&tap2===null;
   let tl=Math.min(t,Z0),st;
-  if(T2>=0){st=T2<ST_END?standUp(T2):run2(Math.min(tau,tH2+1.8));}
+  if(T2>=0){st=T2<ST_END?standUp(T2,sxT):run2(Math.min(tau,tH2+1.8));}
   if(!st)st=runScene(tl,W/2,true);
   setPose(F,st.v);
   F.el.style.transform=`translateX(${st.sx-W/2}px)`;
@@ -258,11 +328,16 @@ function frame(now){
     if(T2<R2)card.style.opacity=1-cl(T2/.7);                 /* first card fades out */
     else{if(!swapped){cardTxt.textContent=CARD2;swapped=true;}card.style.opacity=cl((tau-.1)/.3);}  /* second card fades in fast */
   }
+  /* part 3: after the film ends */
+  let zu=null;zoO=null;
+  if(p3===1){const q=(now-t3a)/2400;zu=1-ease(cl(q));if(q>=1)p3=2;}
+  else if(p3===2)zu=0;
+  else if(p3===3)zu=world3(now);
   /* 4) zoom into the card and pass through it */
-  const u=T2>=0?ease(cl((T2-ZB)/2.4)):(tr<ZO?ease(cl((tr-Z0)/2.4)):1-ease(cl((tr-ZO)/2.4))),ft=cl((u-.72)/.28);
-  world.style.transformOrigin=`${T2>=R2?X2:W/2}px ${OY}px`;
+  const u=zu!==null?zu:(T2>=0?ease(cl((T2-ZB)/2.4)):(tr<ZO?ease(cl((tr-Z0)/2.4)):1-ease(cl((tr-ZO)/2.4)))),ft=cl((u-.72)/.28);
+  world.style.transformOrigin=zoO||`${T2>=R2?X2:W/2}px ${OY}px`;
   world.style.transform=`scale(${Math.exp(u*Math.log(16))})`;
-  world.style.opacity=1-ft;
+  world.style.opacity=1-ft;world.style.pointerEvents=ft>.99?'none':'auto';
   s3.style.opacity=T2>=0?0:ft;s3.style.transform=`scale(${L(1.5,1,ease(ft))})`;
   s4.style.opacity=T2>=0?ft:0;s4.style.transform=`scale(${L(1.5,1,ease(ft))})`;
   if(T2>=0&&T2-(ZB+1.7)>=0){
@@ -270,7 +345,7 @@ function frame(now){
     typeStep(T2-(ZB+1.7));
   }
   skip.style.display=(rdy||tap2!==null)?'none':'';replay.style.display=(rdy||txtDone)?'block':'none';
-  if(rdy){hint.firstElementChild.textContent='برای ادامه، صفحه را لمس کنید';hint.style.opacity=1;}
+  if(rdy||(p3===2&&t3b===null)){hint.firstElementChild.textContent='برای ادامه، صفحه را لمس کنید';hint.style.opacity=1;}
   /* 5) three athletes */
   const s3t=Math.max(0,tr-(Z0+1.7));
   setPose(ath[0],plant(KF(KK,2.6,s3t),1));
@@ -287,10 +362,11 @@ function play(){reset();t0=performance.now();raf=requestAnimationFrame(frame);}
 skip.onclick=()=>{tapT=performance.now()-(ZO+2.6)*1000;};
 replay.onclick=play;
 stage.addEventListener('pointerdown',e=>{
-  if(e.target.closest('button,#vid'))return;
+  if(e.target.closest('button,#vid,.rc'))return;
   if(!aStarted)try{aud.muted=true;const pr=aud.play();if(pr)pr.then(()=>{aud.pause();aud.currentTime=0;aud.muted=false}).catch(()=>{aud.muted=false});}catch(x){}   /* lets the browser play sound later */
   if(tapT===null){if((performance.now()-t0)/1000>2.2)tapT=performance.now();}
   else if(rdy&&tap2===null)tap2=performance.now();
+  else if(p3===2&&t3b===null){p3=3;t3b=performance.now();}
 });
 play();
 </script>
