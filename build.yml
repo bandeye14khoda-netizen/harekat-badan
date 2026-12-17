@@ -1,0 +1,34 @@
+name: Build exe
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Make AI voice (the build goes on even if this fails)
+        continue-on-error: true
+        run: |
+          pip install edge-tts gTTS
+          python make_voice.py
+      - name: Count voice files
+        run: python -c "import glob; print(len(glob.glob('v_*.mp3')), 'voice files')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voices
+          path: v_*.mp3
+          if-no-files-found: ignore
+      - run: npm install
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HarekatBadan-exe
+          path: dist/*.exe
