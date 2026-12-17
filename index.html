@@ -116,6 +116,19 @@ button{position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + 14px)
 #mm .gf{width:clamp(66px,10vh,104px)}
 #home{left:auto;right:14px;z-index:6;display:flex;align-items:center;gap:6px}
 #home svg{width:18px;height:18px;fill:#3d5a24}
+/* lesson page: nothing may shrink onto its neighbour; if the window is short the page scrolls */
+#s5{justify-content:flex-start;overflow-y:auto;gap:8px;padding-top:calc(env(safe-area-inset-top,0px) + 48px)}
+#s5>*{flex:none}
+#lh{margin-top:auto;font-size:clamp(16px,min(4.6vw,3vh),26px)}
+#lrow{margin-bottom:auto}
+#lv>svg{height:min(24vh,250px)}
+#lt{width:min(90vw,900px);font-size:clamp(15px,min(4.4vw,2.9vh),26px);line-height:1.7;min-height:4.2em}
+.gf{width:clamp(48px,min(15vw,11vh),92px)}
+#gw.big .gf{width:clamp(90px,min(30vw,20vh),170px)}
+.opt{padding:min(12px,1.4vh) 16px;font-size:clamp(15px,min(4.4vw,3vh),22px)}
+.sr{font-size:clamp(13px,min(3.6vw,2.4vh),18px)}
+#lc{gap:6px}
+#nov{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;transform:translateX(-50%);z-index:6;background:rgba(0,0,0,.55);color:#fff;font:700 13px Vazirmatn,Tahoma,sans-serif;padding:4px 14px;border-radius:14px;opacity:0;transition:opacity .3s;pointer-events:none}
 #replay{display:none}
 </style>
 </head>
@@ -141,6 +154,7 @@ button{position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + 14px)
     <div id="mm"></div>
   </div>
   <button id="home" aria-label="منو"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg>منو</button>
+  <div id="nov">بدون صدا: فایل صدا پیدا نشد</div>
   <div id="hint"><span>برای شروع، صفحه را لمس کنید</span></div>
   <button id="skip">رد کردن</button>
   <button id="replay">پخش دوباره</button>
@@ -315,7 +329,7 @@ function introStart(now){
   iT0=now;iEnd=0;tyN=-1;iDur=0;ty.textContent='';
   if(iAud)iAud.pause();
   const a=new Audio(vname(LINES[iI].t));iAud=a;                 /* the voice of this paragraph (made by make_voice.py) */
-  a.addEventListener('loadedmetadata',()=>{if(a===iAud)iDur=a.duration;});
+  a.addEventListener('loadedmetadata',()=>{if(a===iAud){iDur=a.duration;document.getElementById('nov').style.opacity=0;}});a.addEventListener('error',()=>{if(a===iAud)document.getElementById('nov').style.opacity=1;});
   const pr=a.play();if(pr)pr.catch(()=>{});
 }
 function introStep(now){
@@ -537,7 +551,7 @@ function lessonGo(i){
   (e.vis==='none'?lv:lrow).prepend(gw);gw.classList.toggle('big',e.vis==='none');gw.style.display=e.vis==='desk'?'none':'';
   if(lAud)lAud.pause();                                 /* the voice for this page: a file named from the text (see make_voice.py) */
   lDur=0;const a=new Audio(vname(e.q||e.t));lAud=a;
-  a.addEventListener('loadedmetadata',()=>{if(a===lAud)lDur=a.duration;});
+  a.addEventListener('loadedmetadata',()=>{if(a===lAud){lDur=a.duration;document.getElementById('nov').style.opacity=0;}});a.addEventListener('error',()=>{if(a===lAud)document.getElementById('nov').style.opacity=1;});
   const pr=a.play();if(pr)pr.catch(()=>{});
   if(e.vis==='arm')setArm(armB);
   if(e.vis==='brain'||e.vis==='signal')setSig(0);
